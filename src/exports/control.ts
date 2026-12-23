@@ -17,17 +17,20 @@ import { contractSpaceFromJson } from '@prisma/orm-toolchain/migration-tools/spa
 import baselineMetadata from '../../migrations/20261001T0000_install_citext_extension/migration.json' with { type: 'json' };
 import baselineOps from '../../migrations/20261001T0000_install_citext_extension/ops.json' with { type: 'json' };
 import headRef from '../../migrations/refs/head.json' with { type: 'json' };
+import baselineEndContract from '../../migrations/snapshots/93cc5e0e27a761739e03e47513896895591312b96076f85c0e26f84b4a84d151/contract.json' with { type: 'json' };
 import contractJson from '../contract.json' with { type: 'json' };
 import { CITEXT_BASELINE_MIGRATION_NAME, CITEXT_SPACE_ID } from '../core/constants.ts';
 import { citextPackMeta } from '../core/pack-meta.ts';
 
 const citextContractSpace = contractSpaceFromJson<Contract<SqlStorage>>({
+  spaceId: CITEXT_SPACE_ID,
   contractJson,
   migrations: [
     {
       dirName: CITEXT_BASELINE_MIGRATION_NAME,
       metadata: baselineMetadata,
       ops: baselineOps,
+      endContractJson: baselineEndContract,
     },
   ],
   headRef,

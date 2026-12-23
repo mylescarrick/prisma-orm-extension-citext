@@ -17,8 +17,7 @@ const citextPackMetaBase = {
   id: CITEXT_SPACE_ID,
   familyId: 'sql',
   targetId: 'postgres',
-  version: '0.2.0',
-  capabilities: {},
+  version: '0.3.0',
   authoring: {
     type: {
       citext: {

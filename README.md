@@ -8,26 +8,15 @@ constraints, foreign keys, ordering, `include` and `distinctOn` all ignore case,
 reads back exactly as it was written. The extension's migration runs
 `CREATE EXTENSION IF NOT EXISTS citext` for you.
 
-Release `0.2.0` targets Prisma `8.0.0-rc.17` with exact SPI pins.
-For an existing rc.14 database, follow [the upgrade procedure](docs/prisma-8-rc17-upgrade.md)
-before re-emitting contracts or applying migrations.
+Release `0.3.0` works with Prisma ORM `8.0.1` and later 8.x releases, on PostgreSQL 15 or later.
+If you already use `0.2.0` on Prisma `8.0.0-rc.17`, follow
+[the upgrade procedure](docs/prisma-8.0.1-upgrade.md) before re-emitting contracts or applying
+migrations.
 
 ## Install
 
 ```bash
 bun add prisma-orm-extension-citext
-```
-
-### bun users: force a single arktype
-
-bun installs a separate copy of `arktype` for each `@prisma/*` package, and Prisma's schema
-validation breaks when copies mix, with errors such as
-`storage.types.citext.mutations must be an object`. Add this to your `package.json`, then reinstall:
-
-```json
-{
-  "overrides": { "arktype": "2.2.6" }
-}
 ```
 
 ## Set up
@@ -38,7 +27,7 @@ Register the extension in two places.
 
 ```ts
 import 'dotenv/config';
-import { definePrismaConfig } from '@prisma/cli-engine';
+import { definePrismaConfig } from 'prisma/config';
 import { defineConfig as ormConfig } from '@prisma/orm-postgres/config';
 import citext from 'prisma-orm-extension-citext/control';
 
@@ -56,12 +45,15 @@ export default definePrismaConfig({
 
 ```ts
 import postgres from '@prisma/orm-postgres/runtime';
+import { contractFromJson } from '@prisma/orm-postgres/static';
 import citext from 'prisma-orm-extension-citext/runtime';
 import type { Contract } from './contract.d';
 import contractJson from './contract.json' with { type: 'json' };
 
-export const db = postgres<Contract>({
-  contractJson,
+export const contract = contractFromJson<Contract>(contractJson);
+
+export const db = postgres({
+  contract,
   url: process.env['DATABASE_URL']!,
   extensions: [citext],
 });
@@ -74,6 +66,11 @@ In PSL, use `citext.Citext()`. The parentheses are required.
 ```prisma
 // use prisma-8
 
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
 model User {
   id    Int             @id @default(autoincrement())
   email citext.Citext() @unique
@@ -81,20 +78,25 @@ model User {
 }
 ```
 
+Use the `postgres15` to `postgres18` list that matches the oldest PostgreSQL version you run on.
+
 With the TypeScript contract builder, use the `citext()` column helper and register the pack:
 
 ```ts
-import { defineContract } from '@prisma/orm-postgres/contract-builder';
+import { defineContract, postgres18, postgresDriver } from '@prisma/orm-postgres/contract-builder';
 import { citext } from 'prisma-orm-extension-citext/column-types';
 import citextPack from 'prisma-orm-extension-citext/pack';
 
 export const contract = defineContract(
-  { extensions: { citext: citextPack } },
-  ({ field, model }) => ({
+  {
+    requiredCapabilities: [...postgres18, ...postgresDriver],
+    extensions: { citext: citextPack },
+  },
+  ({ field, gen, model, type }) => ({
     models: {
       User: model('User', {
         fields: {
-          id: field.id.uuidv7String(),
+          id: field.column(type.UuidString()).id().onCreate(gen.uuid(7)),
           email: field.column(citext()).unique(),
         },
       }),
@@ -148,7 +150,6 @@ comparison case-insensitive.
 
 ```bash
 bun install
-bun run check:pins     # every @prisma/orm-* SPI package pinned to one exact version
 bun run lint           # oxlint
 bun run format:check   # oxfmt (bun run format to fix)
 bun run typecheck

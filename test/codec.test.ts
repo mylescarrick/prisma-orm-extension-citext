@@ -11,19 +11,19 @@ const codec = citextDescriptor.factory()({} as never);
 
 describe('CitextCodec', () => {
   test('passes strings through unchanged on the wire, case included', async () => {
-    expect(await codec.encode('MiXeD@Example.com', ctx)).toBe('MiXeD@Example.com');
-    expect(await codec.decode('MiXeD@Example.com', ctx)).toBe('MiXeD@Example.com');
+    expect(await codec.toWire('MiXeD@Example.com', ctx)).toBe('MiXeD@Example.com');
+    expect(await codec.fromWire('MiXeD@Example.com', ctx)).toBe('MiXeD@Example.com');
   });
 
   test('refuses non-string JSON rather than inventing a string value', () => {
     for (const value of [null, 1, true, [], {}]) {
-      expect(() => codec.decodeJson(value)).toThrow('citext/citext@1');
+      expect(() => citextDataType.valueFrom(value, {})).toThrow('citext/citext');
     }
   });
 
   test('passes strings through unchanged in JSON', () => {
-    expect(codec.encodeJson('Ada')).toBe('Ada');
-    expect(codec.decodeJson('Ada')).toBe('Ada');
+    expect(codec.toDataTypeValue('Ada').value).toBe('Ada');
+    expect(codec.fromDataTypeValue(citextDataType.valueFrom('Ada', {}))).toBe('Ada');
   });
 });
 

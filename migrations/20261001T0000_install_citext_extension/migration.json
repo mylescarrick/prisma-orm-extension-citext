@@ -1,9 +1,10 @@
 {
+  "formatVersion": 1,
   "from": null,
-  "to": "69158a4e73384e0f0d3136de76d622629bd394a957da476646846811180fb094",
+  "to": "93cc5e0e27a761739e03e47513896895591312b96076f85c0e26f84b4a84d151",
   "providedInvariants": [
     "citext:install-citext-v1"
   ],
   "createdAt": "2026-10-01T06:30:19.297Z",
-  "migrationHash": "2b7e569aed524c62c90bc54d8ae97911c6f3bab8dde21666dc1e4922bffc30e7"
+  "migrationHash": "5334e44b8504bd33d96ed70f21be25f0bf7862730b26a8770eae25432a453e38"
 }

@@ -1,6 +1,6 @@
 {
   "name": "prisma-orm-extension-citext",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Case-insensitive text (PostgreSQL citext) columns for Prisma 8.",
   "license": "MIT",
   "author": "Myles Carrick",
@@ -18,7 +18,6 @@
     "build": "tsdown",
     "test": "bun test test",
     "typecheck": "tsc --project tsconfig.json --noEmit",
-    "check:pins": "node scripts/check-pins.mjs",
     "build:contract-space": "prisma contract emit",
     "verify:package": "node scripts/verify-package.mjs",
     "e2e": "bash scripts/e2e.sh",
@@ -26,16 +25,16 @@
     "lint:fix": "oxlint --fix",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "prepublishOnly": "bun run check:pins && bun run lint && bun run typecheck && bun run test && bun run build && bun run verify:package"
+    "prepublishOnly": "bun run lint && bun run typecheck && bun run test && bun run build && bun run verify:package"
   },
   "dependencies": {
-    "@prisma/orm-family-sql": "8.0.0-rc.17",
-    "@prisma/orm-framework": "8.0.0-rc.17",
-    "@prisma/orm-toolchain": "8.0.0-rc.17",
     "@standard-schema/spec": "^1.1.0"
   },
   "peerDependencies": {
-    "@prisma/orm-target-postgres": "8.0.0-rc.17",
+    "@prisma/orm-family-sql": "^8.0.1",
+    "@prisma/orm-framework": "^8.0.1",
+    "@prisma/orm-target-postgres": "^8.0.1",
+    "@prisma/orm-toolchain": "^8.0.1",
     "typescript": ">=5.9"
   },
   "peerDependenciesMeta": {
@@ -44,21 +43,24 @@
     }
   },
   "devDependencies": {
-    "@prisma/cli-engine": "0.7.0",
-    "@prisma/orm-postgres": "8.0.0-rc.17",
-    "@prisma/orm-target-postgres": "8.0.0-rc.17",
+    "@prisma/orm-family-sql": "~8.0.1",
+    "@prisma/orm-framework": "~8.0.1",
+    "@prisma/orm-postgres": "~8.0.1",
+    "@prisma/orm-target-postgres": "~8.0.1",
+    "@prisma/orm-toolchain": "~8.0.1",
     "@types/bun": "latest",
     "@types/node": "^24.0.0",
     "oxfmt": "^0.71.0",
     "oxlint": "^1.86.0",
-    "prisma": "8.0.0-rc.22",
+    "prisma": "8.0.1",
     "tsdown": "^0.22.8",
     "typescript": "5.9.3"
   },
   "files": [
     "dist",
     "src",
-    "docs/prisma-8-rc17-upgrade.md"
+    "docs/prisma-8-rc17-upgrade.md",
+    "docs/prisma-8.0.1-upgrade.md"
   ],
   "exports": {
     "./codec-types": {
@@ -93,11 +95,5 @@
     "citext",
     "postgres",
     "case-insensitive"
-  ],
-  "overrides": {
-    "@prisma/orm-toolchain": "8.0.0-rc.17",
-    "@prisma/orm-framework": "8.0.0-rc.17",
-    "@prisma/cli-engine": "0.7.0",
-    "arktype": "2.2.6"
-  }
+  ]
 }

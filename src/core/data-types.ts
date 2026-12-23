@@ -6,16 +6,15 @@
  * core target lets one reach `varchar`. ADR 254.
  */
 
-import type { JsonValue } from '@prisma/orm-framework/contract/types';
+import { castUnchanged, readJsonString } from '@prisma/orm-framework/components/codec';
 import { type SqlDataType, sqlDataType } from '@prisma/orm-family-sql/contract/data-type';
 import { pgText } from '@prisma/orm-target-postgres/target/data-types';
 import { CITEXT_DATA_TYPE_ID } from './constants.ts';
 
-const unchanged = (value: JsonValue): JsonValue => value;
-
 export const citextDataType = sqlDataType(CITEXT_DATA_TYPE_ID, {
   texts: [{ text: 'citext', written: true, catalog: true }],
-  casts: { [pgText.id]: unchanged },
+  read: (json) => readJsonString(CITEXT_DATA_TYPE_ID, json),
+  casts: { [pgText.id]: castUnchanged },
 });
 
 export const citextDataTypes: readonly SqlDataType[] = [citextDataType];

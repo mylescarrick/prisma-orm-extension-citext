@@ -77,7 +77,7 @@ try {
   });
 
   await check('update by a case-variant key', async () => {
-    await User.where({ email: 'BOB@EXAMPLE.COM' }).update({ name: 'Robert' });
+    await User.where({ email: 'BOB@EXAMPLE.COM' }).updateFirst({ name: 'Robert' });
     const bob = await User.where({ email: 'bob@example.com' }).first();
     assert.equal(bob?.name, 'Robert');
   });
@@ -121,7 +121,7 @@ try {
   });
 
   await check('delete by a case-variant key', async () => {
-    await User.where({ email: 'CAROL@example.COM' }).delete();
+    await User.where({ email: 'CAROL@example.COM' }).deleteFirst();
     assert.equal(await User.where({ email: 'Carol@example.com' }).first(), null);
   });
 } finally {
