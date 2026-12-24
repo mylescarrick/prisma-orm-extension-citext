@@ -28,8 +28,9 @@ The guides are in Prisma's `prisma-8` agent skill, one per release step. You nee
 ### Upgrade the project
 
 1. Install Prisma `8.0.1` and this release together. List `@prisma/orm-framework`, `@prisma/orm-family-sql`, `@prisma/orm-target-postgres` and `@prisma/orm-toolchain` beside `@prisma/orm-postgres`, and remove the `arktype`, `@prisma/orm-*` and `@prisma/cli-engine` overrides that `0.2.0` needed.
-2. Apply each guide's changes to your files, in order, without installing anything in between. In the `8.0.0-rc.25-to-8.0.0-rc.26` guide, the scripts `stored-files-format-version` and then `contract-hash-inputs` rewrite your stored contracts and migrations, including `migrations/citext/`. Run both before `prisma contract emit`.
-3. Run `prisma contract emit` and commit the result.
+2. Apply each guide's changes to your files, in order, without installing anything in between. In the `8.0.0-rc.25-to-8.0.0-rc.26` guide, the scripts `stored-files-format-version` and then `contract-hash-inputs` rewrite your stored contracts and migrations, including `migrations/citext/`. Run both before `prisma contract emit`. Skip what the guides say about Prisma's own citext package, `@prisma/orm-postgres-contrib/citext`: with this extension, `migrations/citext/` stays, and you don't need to declare `extension citext` in your contract.
+3. Run `prisma contract emit`. Compare the `storageHash` it prints with the new hash that `contract-hash-inputs` printed for your contract. If they differ, your contract itself changed: plan one migration with `prisma migration plan` and review it.
+4. Commit the result.
 
 ### Deploy
 
@@ -40,6 +41,8 @@ prisma db sign --no-advance-ref
 prisma db migrate
 prisma db verify
 ```
+
+If you planned a migration in step 3 above, give the first command the directory name of the migration before it, for example `prisma db sign --no-advance-ref 20261224T1037_init`. `db migrate` then applies the new one.
 
 - In the other order, `db migrate` stops with `MIGRATION.SIGNATURE_NOT_IN_GRAPH`, because the database still records the old hashes.
 - If the database's change policy permits only migrations, add `--force` to `db sign`. It still checks the schema.

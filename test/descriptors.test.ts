@@ -44,11 +44,12 @@ describe('control descriptor', () => {
     expect(renderSqlTypeName(citextDataType, {})).toBe('citext');
   });
 
-  test('carries the baseline migration with the contract it ends at', () => {
-    const [baseline] = control.contractSpace?.migrations ?? [];
-    expect(baseline?.endContractJson).toMatchObject({
-      storage: { storageHash: contractJson.storage.storageHash },
-    });
+  test('carries each migration with the contract it ends at', () => {
+    const migrations = control.contractSpace?.migrations ?? [];
+    expect(migrations.length).toBeGreaterThan(0);
+    for (const { metadata, endContractJson } of migrations) {
+      expect(endContractJson).toMatchObject({ storage: { storageHash: metadata.to } });
+    }
   });
 });
 
@@ -57,9 +58,9 @@ describe('contract space', () => {
   // migration and head ref, apps fail at db migrate rather than here.
   const storageHash = contractJson.storage.storageHash;
 
-  test('baseline migration ends at the emitted contract', () => {
+  test('the last migration ends at the emitted contract', () => {
     expect(baselineMetadata.from).toBeNull();
-    expect(baselineMetadata.to).toBe(storageHash);
+    expect(control.contractSpace?.migrations.at(-1)?.metadata.to).toBe(storageHash);
   });
 
   test('head ref points at the emitted contract with the install invariant', () => {
