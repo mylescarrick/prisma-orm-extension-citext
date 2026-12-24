@@ -23,6 +23,7 @@ const citextPackMetaBase = {
       citext: {
         Citext: {
           kind: 'typeConstructor' as const,
+          inferred: true,
           documentation: 'Case-insensitive text, stored as PostgreSQL citext.',
           output: { codecId: CITEXT_CODEC_ID },
         },

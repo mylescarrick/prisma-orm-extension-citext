@@ -41,7 +41,8 @@ the right thing, and the `textual` trait brings `ilike` and the full-text operat
 5. **Exports** `./control`, `./runtime`, `./pack`, `./column-types`, `./codec-types`, each with
    `types` + `default` conditions (typed-json's export map, which ships `.d.mts`).
 6. **SPI dependencies, all exact-pinned to the same version** (the exact-pin rule in the `prisma-8`
-   skill, `references/upgrade-extension.md`):
+   skill, `references/upgrade-extension.md`). This applied to the release candidates; since `0.3.0`
+   all four are peer dependencies at `^8.0.1`:
    - `dependencies`: `@prisma/orm-framework`, `@prisma/orm-family-sql`, `@prisma/orm-toolchain`
      (for `contractSpaceFromJson`)
    - `peerDependencies`: `@prisma/orm-target-postgres`

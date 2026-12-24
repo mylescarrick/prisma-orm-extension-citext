@@ -11,13 +11,18 @@ reads back exactly as it was written. The extension's migration runs
 Release `0.3.0` works with Prisma ORM `8.0.1` and later 8.x releases, on PostgreSQL 15 or later.
 If you already use `0.2.0` on Prisma `8.0.0-rc.17`, follow
 [the upgrade procedure](docs/prisma-8.0.1-upgrade.md) before re-emitting contracts or applying
-migrations.
+migrations. From `0.1.0`, first move to `0.2.0` with
+[the rc.17 procedure](docs/prisma-8-rc17-upgrade.md).
 
 ## Install
 
 ```bash
 bun add prisma-orm-extension-citext
 ```
+
+Your app also needs `@prisma/orm-framework`, `@prisma/orm-family-sql`,
+`@prisma/orm-target-postgres` and `@prisma/orm-toolchain` in its `package.json`, at the same version
+as `@prisma/orm-postgres`. `prisma orm init` adds them for you.
 
 ## Set up
 
@@ -61,7 +66,7 @@ export const db = postgres({
 
 ## Declare citext columns
 
-In PSL, use `citext.Citext()`. The parentheses are required.
+In PSL, use `citext.Citext()`. The parentheses are optional.
 
 ```prisma
 // use prisma-8
@@ -108,13 +113,12 @@ export const contract = defineContract(
 ## Apply
 
 ```bash
-npx prisma contract emit
-npx prisma migration plan --name add-citext   # copies this extension's migration into migrations/citext/
+npx prisma contract emit                       # copies this extension's migration into migrations/citext/
+npx prisma migration plan --name add-citext
 npx prisma db migrate                          # or db init on a new database
 ```
 
-Commit `migrations/citext/` with your other migrations. Skip `migration plan` and the next command
-stops with `MIGRATION.CONTRACT_SPACE_LAYOUT_VIOLATION`.
+Commit `migrations/citext/` with your other migrations.
 
 ## Query
 
@@ -136,15 +140,13 @@ comparison case-insensitive.
 ## Limits
 
 - **Arrays (`citext[]`) are not supported yet.**
-- **`prisma contract infer` writes existing citext columns as `Unsupported("citext")`**, even with
-  the extension registered. Replace each one with `citext.Citext()` by hand.
-- **`prisma7Schema` rejects `@db.Citext`** with `PSL.PRISMA7_NATIVE_TYPE_UNSUPPORTED`. That check
-  lives in Prisma's Postgres target, so this extension cannot change it. Write a Prisma 8 contract.
 - **The database role needs permission to create the extension.** citext is a trusted extension
   since PostgreSQL 13, so a role with `CREATE` on the database can install it without being a
   superuser.
 - **`CREATE EXTENSION` installs into the first schema on `search_path`**, normally `public`. If your
-  role's `search_path` does not include that schema, the `citext` type is not found.
+  role's `search_path` does not include that schema, the `citext` type is not found. If the role that
+  migrates is named `prisma`, that first schema is Prisma's own `prisma` schema: create the extension in
+  `public` yourself before the first migration.
 
 ## Development
 
@@ -172,10 +174,11 @@ docker run -d --name citext-pg -e POSTGRES_PASSWORD=pg -e POSTGRES_DB=citext \
 changes:
 
 1. `bun run build:contract-space` to re-emit `src/contract.{json,d.ts}`.
-2. Update `to` in `migrations/<baseline>/migration.ts` and `hash` in `migrations/refs/head.json` to
-   the new `storageHash`, copy the contract into `migrations/snapshots/<hash>/`, and run
-   `node migrations/<baseline>/migration.ts`.
-3. `bun run test`. The contract-space tests fail if any of these hashes disagree.
+2. Add a new migration that ends at the new `storageHash`. Do not edit or re-run a published one:
+   consumers have its hash recorded.
+3. Copy the contract into `migrations/snapshots/<hash>/`, set `hash` in `migrations/refs/head.json`,
+   and add the migration and its snapshot to `src/exports/control.ts`.
+4. `bun run test`. The contract-space tests fail if any of these hashes disagree.
 
 Never change the codec id, data type id, space id or invariant id after publishing. They are
 recorded in every consumer's contract and migration history.

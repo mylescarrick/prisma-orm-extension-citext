@@ -15,6 +15,7 @@ describe('pack metadata', () => {
   test('registers the PSL constructor citext.Citext()', () => {
     expect(pack.authoring.type.citext.Citext).toMatchObject({
       kind: 'typeConstructor',
+      inferred: true,
       output: { codecId: CITEXT_CODEC_ID },
     });
   });
@@ -43,8 +44,11 @@ describe('control descriptor', () => {
     expect(renderSqlTypeName(citextDataType, {})).toBe('citext');
   });
 
-  test('carries a contract space', () => {
-    expect(control.contractSpace).toBeDefined();
+  test('carries the baseline migration with the contract it ends at', () => {
+    const [baseline] = control.contractSpace?.migrations ?? [];
+    expect(baseline?.endContractJson).toMatchObject({
+      storage: { storageHash: contractJson.storage.storageHash },
+    });
   });
 });
 
