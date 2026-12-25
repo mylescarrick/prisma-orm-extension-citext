@@ -1,0 +1,32 @@
+name: Release
+
+# Pushing a v* tag runs CI, then stages the package on npm. Nothing is public until a maintainer
+# approves the staged version with 2FA. See "Release" in AGENTS.md.
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  stage:
+    name: Stage on npm
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # npm exchanges this OIDC token for a short-lived credential, so there is no npm token to store.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.x
+          package-manager-cache: false
+      - name: Check that the tag matches package.json
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - run: bun install --frozen-lockfile
+      # Runs prepublishOnly first, which builds dist.
+      - run: npm stage publish
