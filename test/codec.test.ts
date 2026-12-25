@@ -40,6 +40,10 @@ describe('CitextDescriptor', () => {
     expect(citextDescriptor.traits).toEqual(['equality', 'order', 'textual']);
   });
 
+  test('refuses enums, whose CHECK would admit values that are not members', () => {
+    expect(citextDescriptor.enumRefusal).toContain('Use a text enum');
+  });
+
   test('renders default literals as TypeScript string literals', () => {
     expect(citextDescriptor.renderValueLiteral('anonymous')).toBe('"anonymous"');
   });

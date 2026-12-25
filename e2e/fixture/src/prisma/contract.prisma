@@ -9,6 +9,7 @@ model User {
   id    Int           @id @default(autoincrement())
   email citext.Citext() @unique
   name  citext.Citext() @default("anonymous")
+  tags  citext.Citext[] @default([])
   posts Post[]
 }
 

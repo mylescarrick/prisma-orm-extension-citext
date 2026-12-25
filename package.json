@@ -92,6 +92,7 @@
   "keywords": [
     "prisma",
     "prisma-8",
+    "prisma-orm-extension",
     "extension",
     "citext",
     "postgres",

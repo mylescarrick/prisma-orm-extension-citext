@@ -62,6 +62,8 @@ export class CitextDescriptor extends PostgresCodecDescriptor<void> {
   override readonly codecId = CITEXT_CODEC_ID;
   override readonly jsonType = 'string' as const;
   override readonly traits = ['equality', 'order', 'textual'] as const;
+  override readonly enumRefusal =
+    'A CHECK on a citext column ignores case, so it admits a value that differs from a member only in case, and that value reads back as no member. Use a text enum instead.';
   override readonly paramsSchema = undefined;
 
   override renderValueLiteral(value: JsonValue): string | undefined {

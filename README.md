@@ -139,7 +139,8 @@ comparison case-insensitive.
 
 ## Limits
 
-- **Arrays (`citext[]`) are not supported yet.**
+- **Enums cannot use a citext column.** Its CHECK ignores case, so it would admit values that are not
+  members. Use a text enum.
 - **The database role needs permission to create the extension.** citext is a trusted extension
   since PostgreSQL 13, so a role with `CREATE` on the database can install it without being a
   superuser.
