@@ -1,6 +1,6 @@
 # Upgrade from Prisma rc.14 to rc.17
 
-Extension release `0.2.0` is for `@prisma/orm-*` `8.0.0-rc.17`. Its maintainers and packed consumer fixture use Prisma CLI `8.0.0-rc.22`. Release `0.1.0` remains the rc.14 line. Upgrade the runtime and extension together; do not mix their SPI versions or bypass the pin check.
+Extension release `0.2.0` is for `@prisma/orm-*` `8.0.0-rc.17`. Its maintainers and packed consumer fixture use Prisma CLI `8.0.0-rc.22`. Release `0.1.0` remains the rc.14 line. Upgrade the runtime and extension together; do not mix their SPI versions.
 
 The codec id `citext/citext@1`, data type id `citext/citext`, contract-space id `citext`, and install invariant are unchanged. Parameter casts still use `::citext`. This release registers SQL type names through `sqlDataType`, as required by the new framework.
 
@@ -37,7 +37,6 @@ Upstream transition instructions live in the synced Prisma skill, especially `co
 ## Package verification
 
 ```bash
-bun run check:pins
 bun run format:check
 bun run lint
 bun run typecheck

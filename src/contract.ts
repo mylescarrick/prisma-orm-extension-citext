@@ -12,9 +12,9 @@
  * which `src/exports/control.ts` imports.
  */
 
-import { defineContract } from '@prisma/orm-postgres/contract-builder';
+import { defineContract, postgres15, postgresDriver } from '@prisma/orm-postgres/contract-builder';
 import { assembleDataTypes } from '@prisma/orm-framework/components/codec';
-import { createPostgresCodecRegistryWithBuiltins } from '@prisma/orm-target-postgres/target/codecs';
+import { assemblePostgresCodecRegistryWithBuiltins } from '@prisma/orm-target-postgres/target/codecs';
 import { postgresDataTypes } from '@prisma/orm-target-postgres/target/data-types';
 import { codecDescriptors } from './core/codecs.ts';
 import { citextDataTypes } from './core/data-types.ts';
@@ -28,9 +28,13 @@ const dataTypeLookup = assembleDataTypes([
 ]).lookup;
 
 export const contract = defineContract({
+  requiredCapabilities: [...postgres15, ...postgresDriver],
   dataTypeLookup,
-  codecLookup: createPostgresCodecRegistryWithBuiltins(codecDescriptors, dataTypeLookup),
-  types: {
+  codecLookup: assemblePostgresCodecRegistryWithBuiltins(
+    [{ types: { codecTypes: { codecDescriptors: [...codecDescriptors] } } }],
+    dataTypeLookup,
+  ),
+  databaseTypes: {
     [CITEXT_NATIVE_TYPE]: {
       kind: 'codec-instance',
       codecId: CITEXT_CODEC_ID,

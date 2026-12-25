@@ -24,3 +24,15 @@ bun run typecheck
 bun run plan
 bun run migrate
 bun run check
+
+# The checks leave rows behind. A new required column must still apply to a table that has them.
+contract=src/prisma/contract.prisma
+cp "$contract" "$contract.orig"
+trap 'mv "$root/e2e/fixture/$contract.orig" "$root/e2e/fixture/$contract"' EXIT
+sed -i.bak 's/^  posts Post\[\]/  nick  citext.Citext\n&/' "$contract" && rm "$contract.bak"
+grep -q '^  nick ' "$contract"
+bun run emit
+# Named, because Prisma does not advance its `db` ref in CI.
+bunx prisma migration plan --name add_required_column --from "$(basename migrations/app/*_init)"
+bun run migrate
+bunx prisma db verify

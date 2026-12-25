@@ -15,6 +15,7 @@ describe('pack metadata', () => {
   test('registers the PSL constructor citext.Citext()', () => {
     expect(pack.authoring.type.citext.Citext).toMatchObject({
       kind: 'typeConstructor',
+      inferred: true,
       output: { codecId: CITEXT_CODEC_ID },
     });
   });
@@ -43,8 +44,12 @@ describe('control descriptor', () => {
     expect(renderSqlTypeName(citextDataType, {})).toBe('citext');
   });
 
-  test('carries a contract space', () => {
-    expect(control.contractSpace).toBeDefined();
+  test('carries each migration with the contract it ends at', () => {
+    const migrations = control.contractSpace?.migrations ?? [];
+    expect(migrations.length).toBeGreaterThan(0);
+    for (const { metadata, endContractJson } of migrations) {
+      expect(endContractJson).toMatchObject({ storage: { storageHash: metadata.to } });
+    }
   });
 });
 
@@ -53,9 +58,9 @@ describe('contract space', () => {
   // migration and head ref, apps fail at db migrate rather than here.
   const storageHash = contractJson.storage.storageHash;
 
-  test('baseline migration ends at the emitted contract', () => {
+  test('the last migration ends at the emitted contract', () => {
     expect(baselineMetadata.from).toBeNull();
-    expect(baselineMetadata.to).toBe(storageHash);
+    expect(control.contractSpace?.migrations.at(-1)?.metadata.to).toBe(storageHash);
   });
 
   test('head ref points at the emitted contract with the install invariant', () => {

@@ -17,13 +17,13 @@ const citextPackMetaBase = {
   id: CITEXT_SPACE_ID,
   familyId: 'sql',
   targetId: 'postgres',
-  version: '0.2.0',
-  capabilities: {},
+  version: '0.3.0',
   authoring: {
     type: {
       citext: {
         Citext: {
           kind: 'typeConstructor' as const,
+          inferred: true,
           documentation: 'Case-insensitive text, stored as PostgreSQL citext.',
           output: { codecId: CITEXT_CODEC_ID },
         },

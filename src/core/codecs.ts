@@ -19,7 +19,7 @@ import {
   type ColumnHelperFor,
   type ColumnHelperForStrict,
   column,
-  decodeJsonString,
+  type DataTypeValue,
   renderTsLiteral,
 } from '@prisma/orm-framework/components/codec';
 import {
@@ -35,32 +35,35 @@ export class CitextCodec extends CodecImpl<
   string,
   string
 > {
-  async encode(value: string, _ctx: CodecCallContext): Promise<string> {
+  async toWire(value: string, _ctx: CodecCallContext): Promise<string> {
     return value;
   }
 
-  async decode(wire: string, _ctx: CodecCallContext): Promise<string> {
+  async fromWire(wire: string, _ctx: CodecCallContext): Promise<string> {
     return wire;
   }
 
-  encodeJson(value: string): JsonValue {
-    return value;
+  toDataTypeValue(value: string): DataTypeValue {
+    return this.dataTypeValueOf(value);
   }
 
-  decodeJson(json: JsonValue): string {
-    return decodeJsonString(CITEXT_CODEC_ID, json);
+  fromDataTypeValue(value: DataTypeValue<string>): string {
+    return value.value;
   }
 }
 
 export class CitextDescriptor extends PostgresCodecDescriptor<void> {
-  /** A citext value inside a JSON constructor becomes a JSON string, which is what decodeJson reads. */
+  /** A citext value inside a JSON constructor becomes a JSON string, which is what the data type reads. */
   protected override jsonProjection(expression: ProjectionExpr): ProjectionExpr {
     return expression;
   }
 
   override readonly dataType = citextDataType.id;
   override readonly codecId = CITEXT_CODEC_ID;
+  override readonly jsonType = 'string' as const;
   override readonly traits = ['equality', 'order', 'textual'] as const;
+  override readonly enumRefusal =
+    'A CHECK on a citext column ignores case, so it admits a value that differs from a member only in case, and that value reads back as no member. Use a text enum instead.';
   override readonly paramsSchema = undefined;
 
   override renderValueLiteral(value: JsonValue): string | undefined {
@@ -68,7 +71,7 @@ export class CitextDescriptor extends PostgresCodecDescriptor<void> {
   }
 
   override factory(): (ctx: CodecInstanceContext) => CitextCodec {
-    return () => new CitextCodec(this);
+    return () => new CitextCodec(this, citextDataType);
   }
 }
 
