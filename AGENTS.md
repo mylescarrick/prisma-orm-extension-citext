@@ -1,6 +1,7 @@
 # prisma-orm-extension-citext
 
-An npm package that adds case-insensitive PostgreSQL `citext` columns to Prisma ORM 8. `README.md` is
+An npm package that adds case-insensitive PostgreSQL `citext` columns to Prisma ORM 8. Prisma's own
+`@prisma/orm-postgres-contrib/citext` replaces it, so do not add features here. `README.md` is
 the user documentation, `docs/PLAN.md` records the design decisions, and `package.json` holds the
 supported Prisma version.
 

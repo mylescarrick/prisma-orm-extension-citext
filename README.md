@@ -1,5 +1,17 @@
 # prisma-orm-extension-citext
 
+> **Use Prisma's own citext extension instead.** Prisma now maintains one in
+> [`@prisma/orm-postgres-contrib`](https://www.npmjs.com/package/@prisma/orm-postgres-contrib), with
+> the same `citext.Citext` column type. See
+> [its setup guide](https://github.com/prisma/orm/tree/main/packages/9-public/@prisma/orm-postgres-contrib#using-citext).
+>
+> - **New projects:** run `bun add @prisma/orm-postgres-contrib`. Do not install this package.
+> - **Existing users:** [move to Prisma's extension](https://github.com/mylescarrick/prisma-orm-extension-citext/blob/main/docs/move-to-prisma-citext.md).
+>   Your data and queries do not change.
+>
+> `0.3.0` exists so that apps on `0.2.0` can reach Prisma ORM 8.0.1 and then move. No new features are
+> planned.
+
 Case-insensitive text columns for [Prisma ORM 8](https://www.prisma.io/docs/orm), stored as
 PostgreSQL [`citext`](https://www.postgresql.org/docs/current/citext.html).
 
@@ -10,9 +22,9 @@ reads back exactly as it was written. The extension's migration runs
 
 Release `0.3.0` works with Prisma ORM `8.0.1` and later 8.x releases, on PostgreSQL 15 or later.
 If you already use `0.2.0` on Prisma `8.0.0-rc.17`, follow
-[the upgrade procedure](docs/prisma-8.0.1-upgrade.md) before re-emitting contracts or applying
+[the upgrade procedure](https://github.com/mylescarrick/prisma-orm-extension-citext/blob/main/docs/prisma-8.0.1-upgrade.md) before re-emitting contracts or applying
 migrations. From `0.1.0`, first move to `0.2.0` with
-[the rc.17 procedure](docs/prisma-8-rc17-upgrade.md).
+[the rc.17 procedure](https://github.com/mylescarrick/prisma-orm-extension-citext/blob/main/docs/prisma-8-rc17-upgrade.md).
 
 ## Install
 

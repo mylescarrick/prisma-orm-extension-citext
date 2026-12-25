@@ -2,6 +2,10 @@
 
 Extension release `0.3.0` is for Prisma ORM `8.0.1` and later 8.x releases. Release `0.2.0` remains the rc.17 line. Upgrade Prisma and the extension together.
 
+After this upgrade, [move to Prisma's own citext extension](move-to-prisma-citext.md), which replaces this package.
+
+`0.3.0` refuses an enum on a citext column, which `0.2.0` accepted. Change such an enum to a text enum.
+
 The codec id `citext/citext@1`, data type id `citext/citext`, contract-space id `citext` and install invariant are unchanged, and there is no new migration. Prisma changed how it computes contract hashes, so this extension's storage hash is different:
 
 | Release | Storage hash                                                       |
