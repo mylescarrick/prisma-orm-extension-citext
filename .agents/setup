@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Prepares an Amp orb: npm dependencies, and a local Postgres with citext for the e2e suite.
+# Amp runs this before saving a project snapshot, and again on top of older snapshots, so every step
+# must be safe to repeat. Log: ~/.cache/amp/logs/setup.log
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+step() {
+  local name=$1 start=$SECONDS
+  shift
+  "$@"
+  echo "setup: $name took $((SECONDS - start))s"
+}
+
+install_dependencies() {
+  bun install --frozen-lockfile
+}
+
+install_postgres() {
+  # Debian's server package includes the contrib modules, citext among them.
+  if ! command -v pg_ctlcluster >/dev/null; then
+    sudo apt-get update -qq
+    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends postgresql
+  fi
+
+  # The data is disposable, so trade durability for speed.
+  local conf_dir
+  for conf_dir in /etc/postgresql/*/main/conf.d; do
+    printf '%s\n' 'fsync = off' 'synchronous_commit = off' 'full_page_writes = off' |
+      sudo tee "$conf_dir/orb.conf" >/dev/null
+  done
+
+  # systemd owns the server, so it is running again in every orb restored from the snapshot.
+  sudo systemctl enable --quiet postgresql
+  sudo systemctl restart postgresql
+
+  # The same credentials as CI and the README's Docker command.
+  (cd / && sudo -u postgres psql -qc "ALTER ROLE postgres PASSWORD 'pg'")
+}
+
+step 'bun install' install_dependencies &
+dependencies=$!
+step 'postgres' install_postgres &
+postgres=$!
+wait "$dependencies"
+wait "$postgres"
